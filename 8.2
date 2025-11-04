@@ -1,0 +1,100 @@
+import java.util.*;
+
+// Enum to define role types
+enum Role {
+    ADMIN,
+    MODERATOR,
+    USER
+}
+
+// User class to store user details
+class User {
+    private String username;
+    private String password;
+    private Role role;
+
+    public User(String username, String password, Role role) {
+        this.username = username;
+        this.password = password;
+        this.role = role;
+    }
+
+    public String getUsername() { return username; }
+    public String getPassword() { return password; }
+    public Role getRole() { return role; }
+}
+
+// AccessManager class handles role-based permissions
+class AccessManager {
+
+    public static boolean canPerformAction(User user, String action) {
+        switch (user.getRole()) {
+            case ADMIN:
+                // Admin has access to all actions
+                return true;
+            case MODERATOR:
+                // Moderator can manage content but not users
+                return action.equalsIgnoreCase("manage_content") ||
+                       action.equalsIgnoreCase("view_content");
+            case USER:
+                // User can only view or create content
+                return action.equalsIgnoreCase("view_content") ||
+                       action.equalsIgnoreCase("create_content");
+            default:
+                return false;
+        }
+    }
+}
+
+public class RoleBasedAccessControl {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        // Sample users (in real systems, these would be fetched from a database)
+        List<User> users = Arrays.asList(
+            new User("admin", "admin123", Role.ADMIN),
+            new User("mod", "mod123", Role.MODERATOR),
+            new User("user", "user123", Role.USER)
+        );
+
+        System.out.print("Enter username: ");
+        String username = sc.next();
+        System.out.print("Enter password: ");
+        String password = sc.next();
+
+        // Authenticate user
+        User loggedInUser = null;
+        for (User u : users) {
+            if (u.getUsername().equals(username) && u.getPassword().equals(password)) {
+                loggedInUser = u;
+                break;
+            }
+        }
+
+        if (loggedInUser == null) {
+            System.out.println("❌ Invalid credentials. Access denied.");
+            return;
+        }
+
+        System.out.println("✅ Login successful! Role: " + loggedInUser.getRole());
+
+        // Show available actions
+        System.out.println("\nAvailable actions:");
+        System.out.println("1. manage_users");
+        System.out.println("2. manage_content");
+        System.out.println("3. create_content");
+        System.out.println("4. view_content");
+        System.out.print("\nEnter action: ");
+        String action = sc.next();
+
+        // Check access permission
+        if (AccessManager.canPerformAction(loggedInUser, action)) {
+            System.out.println("✅ Access granted for action: " + action);
+        } else {
+            System.out.println("🚫 Access denied for action: " + action);
+        }
+
+        sc.close();
+    }
+}
